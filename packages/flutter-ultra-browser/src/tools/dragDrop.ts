@@ -27,6 +27,14 @@ export async function dropFiles(args: z.infer<typeof dropFilesSchema>): Promise<
     return ok({ droppedFiles: args.files, onto: args.selector });
   } catch (err) {
     const { message, hint } = tryFormatError(err);
+    if (message.includes('Cannot transfer files larger than 50Mb to a browser not co-located')) {
+      return fail(
+        `drop_files failed: ${message}`,
+        'Playwright treats a CDP connection as remote even on the same machine. ' +
+          'If the file is already on the browser host, a CDP client can use DOM.setFileInputFiles ' +
+          'with the input node and the absolute path on that host. This does not transfer the file.',
+      );
+    }
     return fail(`drop_files failed: ${message}`, hint);
   }
 }

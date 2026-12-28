@@ -78,6 +78,14 @@ export async function hotRestart(client: VmServiceClient) {
   return { method, result };
 }
 
+/** `app.restart` answers `{code, message}`; a non-zero code is a failed reload. */
+export function assertDaemonRestartSucceeded(result: unknown): void {
+  const { code, message } = (result ?? {}) as { code?: number; message?: string };
+  if (code !== undefined && code !== 0) {
+    throw new Error(`Reload failed (code ${code}): ${message ?? 'no message'}`);
+  }
+}
+
 async function call(
   client: VmServiceClient,
   method: string,

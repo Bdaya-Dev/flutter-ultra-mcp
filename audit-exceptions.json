@@ -2,12 +2,196 @@
   "$schema": "./scripts/audit-exceptions.schema.json",
   "exceptions": [
     {
-      "id": "GHSA-vfj7-8cjw-p6xm",
-      "package": "braces",
-      "reason": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns. No patched release exists: `gh api advisories/GHSA-vfj7-8cjw-p6xm` returns first_patched_version: null, and npm's own latest published braces is still 3.0.3 (the version resolved here). Reachable only through the semantic-release devDependency release-tooling chain (semantic-release -> @semantic-release/{commit-analyzer,git,github,npm,release-notes-generator} -> micromatch -> braces) and never shipped in the 8 published MCP server packages a Hermes lane runs. See hermes-agent-cluster#564.",
-      "addedOn": "2026-10-19",
-      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/168",
-      "reviewBy": "2026-12-19"
+      "id": "GHSA-fc4x-77cm-c82f",
+      "package": "promzard",
+      "reason": "promzard context property names allow JavaScript code injection. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-25mm-r35j-6hgm",
+      "package": "tar",
+      "reason": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance). Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-343g-5v7x-x325",
+      "package": "tar",
+      "reason": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-3wwj-8j6r-q339",
+      "package": "tar",
+      "reason": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5). Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-4pf9-5fpx-xmr6",
+      "package": "tar",
+      "reason": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "package": "tar",
+      "reason": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-6wwr-g865-f46r",
+      "package": "tar",
+      "reason": "node-tar: Nested symlink target can escape node-tar extraction root. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-72fp-85cc-g945",
+      "package": "tar",
+      "reason": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-7c32-79xj-j3jp",
+      "package": "tar",
+      "reason": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-9239-v992-p74f",
+      "package": "tar",
+      "reason": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-98v3-7xjr-fg83",
+      "package": "tar",
+      "reason": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-9hmx-4f52-v64x",
+      "package": "tar",
+      "reason": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-ffhw-4r4q-5cwv",
+      "package": "tar",
+      "reason": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-gvrf-jx37-rjv5",
+      "package": "tar",
+      "reason": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-hqgx-p3r3-2cfg",
+      "package": "tar",
+      "reason": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-jmj2-9c5q-vw73",
+      "package": "tar",
+      "reason": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-mhqm-9wj8-w7r4",
+      "package": "tar",
+      "reason": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check). Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-mpg7-vg3p-wc3m",
+      "package": "tar",
+      "reason": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite → npm postinstall RCE on Windows). Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-ph3c-p786-j4rp",
+      "package": "tar",
+      "reason": "node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry loss and an uncaught exception when re-packing. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-qv2w-fc3h-pm27",
+      "package": "tar",
+      "reason": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-rgjp-p5j7-w36x",
+      "package": "tar",
+      "reason": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-wpwg-r92p-fjjh",
+      "package": "tar",
+      "reason": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-xm6h-2993-3ch9",
+      "package": "tar",
+      "reason": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth — uncatchable OOM process kill. Bundled inside the npm CLI that semantic-release depends on, so it cannot be upgraded separately: npm 11.21.3 (used here) and 12.2.3 (latest) both bundle tar 7.5.22 and an affected promzard. It runs in the release job and in the package check, and is not part of the published package.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
+    },
+    {
+      "id": "GHSA-mrhx-c7xc-m3w5",
+      "package": "zod",
+      "reason": "Zod can exhaust memory while validating oversized constrained collections. Compiled into all 8 servers. The first patched version is 4.6.6, a major upgrade from 3.25.76, so it gets its own pull request. A tool call with a very large array could make a server run out of memory.",
+      "addedOn": "2026-12-28",
+      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
+      "reviewBy": "2027-01-27"
     }
   ]
 }

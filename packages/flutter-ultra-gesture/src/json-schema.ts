@@ -4,7 +4,7 @@
 // because we only need to advertise the *shape* — the actual validation
 // happens via Zod itself in the request handler.
 //
-// Recursive ZodLazy schemas (e.g. FinderSchema → descendant → FinderSchema)
+// Recursive z.lazy() schemas (e.g. FinderSchema → descendant → FinderSchema)
 // are cycle-guarded by tracking visited lazy bodies in a per-conversion set.
 
 import type { ZodTypeAny } from 'zod';
@@ -51,80 +51,68 @@ export function toInputJsonSchema(schema: ZodTypeAny): JsonSchema {
   return wrapped;
 }
 
+// The fields of a schema's definition that this converter reads.
+interface SchemaDef {
+  type: string;
+  element: ZodTypeAny;
+  innerType: ZodTypeAny;
+  defaultValue: unknown;
+  options: ZodTypeAny[];
+  discriminator?: string;
+  valueType: ZodTypeAny;
+  getter(): ZodTypeAny;
+}
+
+function defOf(schema: ZodTypeAny): SchemaDef {
+  return schema.def as unknown as SchemaDef;
+}
+
 function convert(schema: ZodTypeAny, lazyBodies: WeakSet<object>): JsonSchema {
-  const def = (schema as { _def: { typeName: string } })._def;
-  switch (def.typeName) {
-    case 'ZodObject':
+  const def = defOf(schema);
+  switch (def.type) {
+    case 'object':
       return convertObject(schema, lazyBodies);
-    case 'ZodString':
+    case 'string':
       return { type: 'string' };
-    case 'ZodNumber':
+    case 'number':
       return { type: 'number' };
-    case 'ZodBoolean':
+    case 'boolean':
       return { type: 'boolean' };
-    case 'ZodArray':
-      return {
-        type: 'array',
-        items: convert((schema as unknown as { element: ZodTypeAny }).element, lazyBodies),
-      };
-    case 'ZodEnum':
+    case 'array':
+      return { type: 'array', items: convert(def.element, lazyBodies) };
+    case 'enum':
       return {
         type: 'string',
         enum: (schema as unknown as { options: string[] }).options,
       };
-    case 'ZodLiteral':
+    case 'literal':
       return {
         type: 'string',
         enum: [(schema as unknown as { value: unknown }).value],
       };
-    case 'ZodOptional':
-    case 'ZodNullable':
-      return convert((schema as unknown as { unwrap(): ZodTypeAny }).unwrap(), lazyBodies);
-    case 'ZodDefault':
-      return {
-        ...convert(
-          (
-            schema as unknown as {
-              _def: { innerType: ZodTypeAny; defaultValue(): unknown };
-            }
-          )._def.innerType,
-          lazyBodies,
-        ),
-        default: (schema as unknown as { _def: { defaultValue(): unknown } })._def.defaultValue(),
-      };
-    case 'ZodUnion':
-      return {
-        anyOf: (schema as unknown as { options: ZodTypeAny[] }).options.map((s) =>
-          convert(s, lazyBodies),
-        ),
-      };
-    case 'ZodDiscriminatedUnion':
-      return {
-        oneOf: Array.from((schema as unknown as { options: ZodTypeAny[] }).options).map((s) =>
-          convert(s, lazyBodies),
-        ),
-      };
-    case 'ZodRecord':
-      return {
-        type: 'object',
-        additionalProperties: convert(
-          (schema as unknown as { valueSchema: ZodTypeAny }).valueSchema,
-          lazyBodies,
-        ),
-      };
-    case 'ZodLazy': {
-      // Cycle guard: each ZodLazy node is unique in the schema graph; if we
+    case 'optional':
+    case 'nullable':
+      return convert(def.innerType, lazyBodies);
+    case 'default':
+      return { ...convert(def.innerType, lazyBodies), default: def.defaultValue };
+    case 'union': {
+      const branches = def.options.map((s) => convert(s, lazyBodies));
+      return def.discriminator === undefined ? { anyOf: branches } : { oneOf: branches };
+    }
+    case 'record':
+      return { type: 'object', additionalProperties: convert(def.valueType, lazyBodies) };
+    case 'lazy': {
+      // Cycle guard: each lazy node is unique in the schema graph; if we
       // recursed into the same lazy node already, break with an open schema.
       // The runtime Zod validator still enforces the actual recursive shape.
       if (lazyBodies.has(schema as unknown as object)) {
         return {};
       }
       lazyBodies.add(schema as unknown as object);
-      const body = (schema as unknown as { _def: { getter(): ZodTypeAny } })._def.getter();
-      return convert(body, lazyBodies);
+      return convert(def.getter(), lazyBodies);
     }
-    case 'ZodUnknown':
-    case 'ZodAny':
+    case 'unknown':
+    case 'any':
       return {};
     default:
       // Unrecognised — degrade to `{}` so the LLM sees the slot but loses typing.
@@ -146,6 +134,6 @@ function convertObject(schema: ZodTypeAny, lazyBodies: WeakSet<object>): JsonSch
 }
 
 function isOptional(schema: ZodTypeAny): boolean {
-  const typeName = (schema as { _def: { typeName: string } })._def.typeName;
-  return typeName === 'ZodOptional' || typeName === 'ZodDefault' || typeName === 'ZodNullable';
+  const { type } = defOf(schema);
+  return type === 'optional' || type === 'default' || type === 'nullable';
 }

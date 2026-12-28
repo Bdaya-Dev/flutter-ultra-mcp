@@ -10,8 +10,8 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { zodToJsonSchema } from 'zod-to-json-schema';
-import type { z } from 'zod';
+import { toListedSchema } from '@flutter-ultra/mcp-runtime';
+import { z } from 'zod';
 
 import { browserManager } from './browserManager.js';
 import { log } from './logger.js';
@@ -357,10 +357,9 @@ export async function main(): Promise<void> {
     tools: Array.from(registry.values()).map((t) => ({
       name: t.name,
       description: t.description,
-      inputSchema: zodToJsonSchema(t.schema, {
-        target: 'jsonSchema7',
-        $refStrategy: 'none',
-      }) as Record<string, unknown>,
+      inputSchema: toListedSchema(
+        z.toJSONSchema(t.schema, { target: 'draft-7', io: 'input' }) as Record<string, unknown>,
+      ),
     })),
   }));
 

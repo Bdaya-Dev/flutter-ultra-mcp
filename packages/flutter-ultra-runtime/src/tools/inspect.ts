@@ -540,7 +540,7 @@ export function registerInspectTools(opts: {
           .describe(
             'Object to evaluate against. If omitted, evaluates against the root library of the main isolate.',
           ),
-        scope: z.record(z.string()).optional(),
+        scope: z.record(z.string(), z.string()).optional(),
         disableBreakpoints: z.boolean().default(true),
       },
       timeoutClass: 'quick',

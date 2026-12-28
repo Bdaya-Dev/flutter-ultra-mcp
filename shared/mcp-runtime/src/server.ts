@@ -16,6 +16,7 @@ import type {
   LoggingMessageNotification,
 } from '@modelcontextprotocol/sdk/types.js';
 import { z, type ZodRawShape } from 'zod';
+import { keepListedSchemas } from './listedSchema.js';
 import { createLogger, type Logger, type LoggerOptions } from './logger.js';
 import { redactVmServiceToken } from './redact.js';
 import { createDiagnosticsTool, DiagnosticsCollector } from './diagnostics.js';
@@ -50,7 +51,7 @@ export interface FlutterUltraServer {
   readonly logger: Logger;
   defineTool<Shape extends ZodRawShape, Result>(
     config: DefineToolConfig<Shape>,
-    body: (args: z.objectOutputType<Shape, z.ZodTypeAny>, ctx: ToolContext) => Promise<Result>,
+    body: (args: z.output<z.ZodObject<Shape>>, ctx: ToolContext) => Promise<Result>,
   ): void;
   start(): Promise<void>;
   stop(): Promise<void>;
@@ -82,6 +83,7 @@ export function createServer(opts: CreateServerOptions): FlutterUltraServer {
       tools: { listChanged: false },
     },
   });
+  keepListedSchemas(mcp);
   const logger = createLogger({ server: opts.info.name, ...(opts.logger ?? {}) });
   const diagnostics = new DiagnosticsCollector();
   let stopKeepAlive: (() => void) | null = null;
@@ -141,11 +143,11 @@ export function createServer(opts: CreateServerOptions): FlutterUltraServer {
               timeoutClass: config.timeoutClass,
               ...(config.ceilingMs !== undefined ? { ceilingMs: config.ceilingMs } : {}),
             },
-            args as z.objectOutputType<typeof inputShape, z.ZodTypeAny>,
+            args as z.output<z.ZodObject<typeof inputShape>>,
             externalSignal,
             sendProgress,
             body as (
-              args: z.objectOutputType<typeof inputShape, z.ZodTypeAny>,
+              args: z.output<z.ZodObject<typeof inputShape>>,
               ctx: ToolContext,
             ) => Promise<unknown>,
           );

@@ -189,7 +189,7 @@ function renderZod(node: ZodTypeAny): RenderedZod {
   let current: ZodTypeAny = node;
   while (current instanceof z.ZodOptional || current instanceof z.ZodDefault) {
     optional = true;
-    current = current._def.innerType as ZodTypeAny;
+    current = current.def.innerType as ZodTypeAny;
   }
   const description: string | undefined = (current as { description?: string }).description;
 
@@ -200,28 +200,28 @@ function renderZod(node: ZodTypeAny): RenderedZod {
   if (current instanceof z.ZodBoolean)
     return { schema: withDesc({ type: 'boolean' }, description), optional };
   if (current instanceof z.ZodEnum) {
-    const values = (current._def.values ?? []) as string[];
+    const values = current.options as string[];
     return {
       schema: withDesc({ type: 'string', enum: values }, description),
       optional,
     };
   }
   if (current instanceof z.ZodArray) {
-    const item = renderZod(current._def.type as ZodTypeAny);
+    const item = renderZod(current.element as ZodTypeAny);
     return {
       schema: withDesc({ type: 'array', items: item.schema }, description),
       optional,
     };
   }
   if (current instanceof z.ZodRecord) {
-    const value = renderZod(current._def.valueType as ZodTypeAny);
+    const value = renderZod(current.valueType as ZodTypeAny);
     return {
       schema: withDesc({ type: 'object', additionalProperties: value.schema }, description),
       optional,
     };
   }
   if (current instanceof z.ZodUnion) {
-    const opts = (current._def.options as ZodTypeAny[]).map((o) => renderZod(o).schema);
+    const opts = (current.options as ZodTypeAny[]).map((o) => renderZod(o).schema);
     return { schema: withDesc({ oneOf: opts }, description), optional };
   }
   if (current instanceof z.ZodObject) {

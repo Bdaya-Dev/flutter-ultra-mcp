@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { FinderSchema } from '../finder.js';
 
 export const SessionIdInput = z.object({
-  sessionId: z.string().uuid(),
+  sessionId: z.guid(),
 });
 
 export const FinderInput = SessionIdInput.extend({

@@ -184,14 +184,6 @@
       "addedOn": "2026-12-28",
       "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
       "reviewBy": "2027-01-27"
-    },
-    {
-      "id": "GHSA-mrhx-c7xc-m3w5",
-      "package": "zod",
-      "reason": "Zod can exhaust memory while validating oversized constrained collections. Compiled into all 8 servers. The first patched version is 4.6.6, a major upgrade from 3.25.76, so it gets its own pull request. A tool call with a very large array could make a server run out of memory.",
-      "addedOn": "2026-12-28",
-      "addedBy": "https://github.com/Bdaya-Dev/flutter-ultra-mcp/pull/173",
-      "reviewBy": "2027-01-27"
     }
   ]
 }

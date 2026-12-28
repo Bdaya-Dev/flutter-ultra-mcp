@@ -234,7 +234,11 @@ export class VmServiceTransport extends EventEmitter<TransportEvents> {
     this.pending.clear();
   }
 
-  request(method: string, params?: JsonValue): Promise<JsonValue> {
+  request(
+    method: string,
+    params?: JsonValue,
+    timeoutMs: number = this.requestTimeoutMs,
+  ): Promise<JsonValue> {
     if (this.disposed) return Promise.reject(new ConnectionDisposedError('Transport disposed'));
     if (!this.isOpen || !this.socket) {
       return Promise.reject(new ConnectionDisposedError('VM service WS not open'));
@@ -252,11 +256,9 @@ export class VmServiceTransport extends EventEmitter<TransportEvents> {
       const timeoutHandle = setTimeout(() => {
         this.pending.delete(id);
         reject(
-          new ConnectionTimeoutError(
-            `RPC ${method} (id=${id}) timed out after ${this.requestTimeoutMs}ms`,
-          ),
+          new ConnectionTimeoutError(`RPC ${method} (id=${id}) timed out after ${timeoutMs}ms`),
         );
-      }, this.requestTimeoutMs);
+      }, timeoutMs);
 
       this.pending.set(id, { method, resolve, reject, timeoutHandle });
 

@@ -11,6 +11,7 @@ import {
 import { discover } from '../discovery.js';
 import type { LaunchService } from '../launchApp.js';
 import type { SessionRegistry } from '../sessions.js';
+import { hotReload, hotRestart, mainIsolateId } from './reload.js';
 
 export function registerLifecycleTools(opts: {
   server: FlutterUltraServer;
@@ -340,7 +341,7 @@ export function registerLifecycleTools(opts: {
     {
       name: 'hot_reload',
       description:
-        "Trigger reloadSources on the session's main isolate. AC-R1: completes within 5s; subsequent `get_widget_tree` reflects the reload without re-attach.",
+        "Hot reload the session's app. Calls the reload service registered by `flutter run` / `flutter attach` (which recompiles and rebuilds the widgets); without one, reloads through the VM service and reassembles. Fails if the reload is rejected.",
       inputShape: { sessionId: SessionIdSchema },
       timeoutClass: 'quick',
       ceilingMs: 60_000,
@@ -348,16 +349,9 @@ export function registerLifecycleTools(opts: {
     async (args, { signal }) => {
       const { client, release } = await sessions.acquireClient(args.sessionId);
       try {
-        const vm = await client.getVM();
-        const isolateId = vm.isolates[0]?.id;
-        if (!isolateId)
-          throw new InvalidToolInputError('Session has no isolates; cannot hot reload.');
+        const isolateId = await mainIsolateId(client, 'hot reload');
         if (signal.aborted) throw signal.reason as Error;
-        const result = await client.callServiceExtension('reloadSources', {
-          isolateId,
-          args: { force: false, pause: false },
-        });
-        return { ok: true, isolateId, result };
+        return { ok: true, isolateId, ...(await hotReload(client, isolateId)) };
       } finally {
         await release();
       }
@@ -368,37 +362,16 @@ export function registerLifecycleTools(opts: {
     {
       name: 'hot_restart',
       description:
-        'Trigger a full hot restart via `s0.reloadSources` with `force: true` + isolate-restart fallback when DDS surfaces it.',
+        'Hot restart the app (state is lost) through the restart service registered by `flutter run` / `flutter attach`. Fails if no such service is registered.',
       inputShape: { sessionId: SessionIdSchema },
       timeoutClass: 'long',
       ceilingMs: 90_000,
     },
-    async (args, { signal, sendProgress }) => {
+    async (args, { signal }) => {
       const { client, release } = await sessions.acquireClient(args.sessionId);
       try {
-        sendProgress({ progress: 0.1, message: 'Resolving isolate' });
-        const vm = await client.getVM();
-        const isolateId = vm.isolates[0]?.id;
-        if (!isolateId)
-          throw new InvalidToolInputError('Session has no isolates; cannot hot restart.');
         if (signal.aborted) throw signal.reason as Error;
-        sendProgress({ progress: 0.5, message: 'reloadSources --force' });
-        // The "real" hot-restart RPC name is `s0.reloadSources` in some
-        // Flutter versions and `hotRestart` in others; fall back gracefully.
-        let result: unknown;
-        try {
-          result = await client.callServiceExtension('s0.reloadSources', {
-            isolateId,
-            args: { force: 'true', pause: 'false' },
-          });
-        } catch {
-          result = await client.callServiceExtension('reloadSources', {
-            isolateId,
-            args: { force: 'true', pause: 'false' },
-          });
-        }
-        sendProgress({ progress: 1, message: 'Restart complete' });
-        return { ok: true, isolateId, result };
+        return { ok: true, ...(await hotRestart(client)) };
       } finally {
         await release();
       }

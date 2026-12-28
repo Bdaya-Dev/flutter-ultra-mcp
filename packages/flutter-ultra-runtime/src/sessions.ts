@@ -108,7 +108,7 @@ export function createSessionRegistry(opts: {
       async () => {
         const client = new VmServiceClient(uri, { clientName });
         await client.connect();
-        for (const stream of ['Logging', 'Stdout', 'Stderr', 'Extension', 'Isolate']) {
+        for (const stream of ['Logging', 'Stdout', 'Stderr', 'Extension', 'Isolate', 'Service']) {
           try {
             await client.streamListen(stream);
           } catch (err) {

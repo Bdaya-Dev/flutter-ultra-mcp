@@ -38,12 +38,23 @@ jobs:
       - name: Build TS servers
         run: npm run build
 
+      # The tests below run dist/bin.cjs. The committed bundles are from the last
+      # release, so rebuild them from this checkout.
+      - name: Bundle TS servers
+        run: npm run bundle
+
       - name: Flutter pub get (counter-app)
         working-directory: examples/counter-app
         run: flutter pub get
 
       - name: Run launch lifecycle E2E tests
         run: npx vitest run tests/e2e/launch/launch-lifecycle.test.ts --reporter=verbose
+        env:
+          CI: 'true'
+        timeout-minutes: 10
+
+      - name: Run hot reload E2E tests
+        run: npx vitest run tests/e2e/launch/hot-reload.test.ts --reporter=verbose
         env:
           CI: 'true'
         timeout-minutes: 10

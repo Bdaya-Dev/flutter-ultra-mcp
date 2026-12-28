@@ -15,7 +15,8 @@ permissions:
 jobs:
   web:
     name: Counter app — headless Chrome
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no browser builds for the Ubuntu 26.04 behind ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +59,8 @@ jobs:
 
   oidc-flow:
     name: OIDC app — OAuth flow via Playwright
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no browser builds for the Ubuntu 26.04 behind ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

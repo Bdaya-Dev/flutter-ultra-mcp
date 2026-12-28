@@ -183,6 +183,27 @@ jobs:
               .catch(e => { console.log('CONFIRMED: import() fails with', e.code, '— createRequire is necessary'); });
           "
 
+  package:
+    name: Packed npm package starts (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - run: npm run bundle
+      - run: npm run verify:package
+
   security:
     name: Security scanning
     runs-on: ubuntu-latest

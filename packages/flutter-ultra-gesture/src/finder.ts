@@ -75,7 +75,7 @@ export type FinderInput =
     }
   | DescendantFinderInput;
 
-export const FinderSchema: z.ZodType<FinderSpec, z.ZodTypeDef, FinderInput> = z.lazy(() =>
+export const FinderSchema: z.ZodType<FinderSpec, FinderInput> = z.lazy(() =>
   z.discriminatedUnion('kind', [
     ...baseFinderShapes,
     z.object({

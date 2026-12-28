@@ -15,7 +15,7 @@ export const SessionStatusSchema = z.enum(['attaching', 'ready', 'stale', 'termi
 export type SessionStatus = z.infer<typeof SessionStatusSchema>;
 
 export const SessionSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   uri: z.string(),
   source: z.enum(['manual', 'launched', 'discovered']).optional(),
   clientName: z.string().optional(),

@@ -11,6 +11,8 @@ export {
   type ServerInfo,
 } from './server.js';
 
+export { keepListedSchemas, toListedSchema } from './listedSchema.js';
+
 export {
   createLogger,
   LogBuffer,

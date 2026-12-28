@@ -92,7 +92,7 @@ server.defineTool(
         .describe('Event type category'),
       server: z.string().optional().describe('Originating server name'),
       tool: z.string().optional().describe('Tool name (for tool_call/tool_result events)'),
-      payload: z.record(z.unknown()).optional().describe('Arbitrary event payload'),
+      payload: z.record(z.string(), z.unknown()).optional().describe('Arbitrary event payload'),
     },
     timeoutClass: 'instant',
     ceilingMs: 5_000,

@@ -16,7 +16,7 @@ import type { VmServiceClient } from '@flutter-ultra/vm-service-client';
 // We don't actually need the recursive Zod schema in tool code paths (we
 // only walk + match in TS), but expose it for callers that want to
 // runtime-validate trees from the inspector. The recursive helper below
-// is loose-typed via z.ZodTypeAny to avoid Zod 3's inference clash with
+// is loose-typed via z.ZodTypeAny to avoid Zod's inference clash with
 // the public `description` field on ZodType.
 export const InspectorNodeSchema: z.ZodTypeAny = z.lazy(() =>
   z

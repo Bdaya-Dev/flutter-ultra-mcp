@@ -5,8 +5,7 @@ import { spawn } from 'node:child_process';
 import { z } from 'zod';
 import { defineTool } from './types.js';
 
-// Note: .refine() produces ZodEffects, not ZodObject, which breaks the server's
-// isinstance check. Mutual-exclusion is enforced in the handler instead.
+// Mutual exclusion of timestampMs and percent is enforced in the handler.
 const inputSchema = z.object({
   videoPath: z.string().min(1).describe('Absolute path to the video file.'),
   timestampMs: z
@@ -70,7 +69,7 @@ export const extractVideoFrameTool = defineTool({
   async handler(input, _ctx) {
     const output = input.outputPath ?? `${input.videoPath}.frame.png`;
 
-    // Mutual-exclusion guard (can't use .refine() — it wraps ZodObject in ZodEffects).
+    // Mutual-exclusion guard.
     if (input.timestampMs !== undefined && input.percent !== undefined) {
       return {
         ok: false,

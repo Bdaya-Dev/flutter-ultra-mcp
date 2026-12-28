@@ -32,6 +32,7 @@ import { SERVER_NAME, SERVER_VERSION } from './constants.js';
 import { startKeepAlive } from './runtime/keepAlive.js';
 import { log } from './runtime/logger.js';
 import { shutdownAllJobs } from './runtime/jobs.js';
+import { keepListedSchemas } from '@flutter-ultra/mcp-runtime';
 import { register as registerProject } from './tools/project.js';
 import { register as registerAnalysis } from './tools/analysis.js';
 import { register as registerPubspec } from './tools/pubspec.js';
@@ -59,6 +60,7 @@ export function createServer(): McpServer {
     },
   );
 
+  keepListedSchemas(server);
   registerProject(server);
   registerAnalysis(server);
   registerPubspec(server);

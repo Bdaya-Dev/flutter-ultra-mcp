@@ -188,7 +188,7 @@ export function registerLifecycleTools(opts: {
           ),
         device: z.string().describe('Device id: chrome / windows / android-<id> / ios-<uuid>.'),
         flavor: z.string().optional(),
-        dartDefines: z.record(z.string()).optional(),
+        dartDefines: z.record(z.string(), z.string()).optional(),
         webRenderer: z.enum(['canvaskit', 'html', 'auto']).optional(),
         webPort: z.number().int().optional(),
         webHostname: z.string().optional(),

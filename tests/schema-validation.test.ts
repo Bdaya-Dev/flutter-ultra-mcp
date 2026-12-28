@@ -267,7 +267,7 @@ describe('flutter-ultra-devtools schemas', () => {
         ]),
         server: z.string().optional(),
         tool: z.string().optional(),
-        payload: z.record(z.unknown()).optional(),
+        payload: z.record(z.string(), z.unknown()).optional(),
       }),
     },
     {

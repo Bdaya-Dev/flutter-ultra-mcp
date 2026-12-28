@@ -81,6 +81,8 @@ const STREAM_EVENT_MAP: Record<string, keyof VmServiceClientEvents> = {
 export class VmServiceClient extends EventEmitter<VmServiceClientEvents> {
   readonly transport: VmServiceTransport;
   private clientName: string | undefined;
+  // service name -> (callable method -> alias), filled from the Service stream.
+  private readonly services = new Map<string, Map<string, string>>();
 
   constructor(target: ConnectTarget, options: VmServiceClientOptions = {}) {
     super();
@@ -101,6 +103,7 @@ export class VmServiceClient extends EventEmitter<VmServiceClientEvents> {
         const eventResult = EventSchema.safeParse(params.event);
         if (!streamId || !eventResult.success) return;
         const event = eventResult.data;
+        if (streamId === 'Service') this.trackService(event);
         const typedChannel = STREAM_EVENT_MAP[streamId];
         if (typedChannel) {
           // Type assertion: every entry in STREAM_EVENT_MAP keys a channel
@@ -126,6 +129,27 @@ export class VmServiceClient extends EventEmitter<VmServiceClientEvents> {
   async dispose(): Promise<void> {
     await this.transport.dispose();
     this.removeAllListeners();
+  }
+
+  // -- Registered services -----------------------------------------------------
+
+  // Method to call for a service that another client registered, such as the
+  // flutter tool's `reloadSources`. The method carries a namespace assigned at
+  // run time (`s0.reloadSources`, `s1.reloadSources`, ...). Only known after
+  // streamListen('Service'); the server replays existing registrations then.
+  // Only the registrant with that alias counts: others can offer the same
+  // service name with a different effect (DWDS has its own `hotRestart`).
+  getRegisteredService(service: string, alias: string): string | undefined {
+    return [...(this.services.get(service) ?? [])].find(([, a]) => a === alias)?.[0];
+  }
+
+  private trackService(event: Event): void {
+    const { kind, service, method, alias } = event;
+    if (!service || !method) return;
+    const methods = this.services.get(service) ?? new Map<string, string>();
+    if (kind === 'ServiceRegistered') methods.set(method, alias ?? '');
+    else if (kind === 'ServiceUnregistered') methods.delete(method);
+    this.services.set(service, methods);
   }
 
   // -- Core RPCs --------------------------------------------------------------
@@ -183,12 +207,12 @@ export class VmServiceClient extends EventEmitter<VmServiceClientEvents> {
   // let the caller validate it against its own schema.
   async callServiceExtension(
     method: string,
-    opts: { isolateId?: string; args?: Record<string, JsonValue> } = {},
+    opts: { isolateId?: string; args?: Record<string, JsonValue>; timeoutMs?: number } = {},
   ): Promise<JsonValue> {
     const params: Record<string, JsonValue> = {};
     if (opts.isolateId !== undefined) params.isolateId = opts.isolateId;
     if (opts.args) Object.assign(params, opts.args);
-    return this.transport.request(method, params);
+    return this.transport.request(method, params, opts.timeoutMs);
   }
 
   async streamListen(streamId: string): Promise<Success> {

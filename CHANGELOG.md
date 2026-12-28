@@ -1,3 +1,14 @@
+## [1.18.5](https://github.com/Bdaya-Dev/flutter-ultra-mcp/compare/v1.18.4...v1.18.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **release:** ship the server bundles and hooks in the npm package ([a8971d7](https://github.com/Bdaya-Dev/flutter-ultra-mcp/commit/a8971d72a715d498fdff5fa9566c23d793e8b3e8))
+* **runtime:** fail daemon_restart when the flutter daemon rejects the reload ([486acff](https://github.com/Bdaya-Dev/flutter-ultra-mcp/commit/486acffbe03ad89a8ed9aec54ec38b43017d2810))
+* **runtime:** make hot_reload and hot_restart reload the app and report failures ([89a84ca](https://github.com/Bdaya-Dev/flutter-ultra-mcp/commit/89a84caec4e56b1696a482ec14f0c105ad6d8237))
+* **security:** update dependencies with patched versions available ([db8f90f](https://github.com/Bdaya-Dev/flutter-ultra-mcp/commit/db8f90f6838135bb59d4c2785723e4c19ce359a2))
+* **vm-service-client:** look up reload services again after a reconnect ([2bc1e9b](https://github.com/Bdaya-Dev/flutter-ultra-mcp/commit/2bc1e9b9ce20ba1a1aeb8a5e0674986aa1127cbb))
+
 ## [1.18.4](https://github.com/Bdaya-Dev/flutter-ultra-mcp/compare/v1.18.3...v1.18.4) (2026-10-19)
 
 

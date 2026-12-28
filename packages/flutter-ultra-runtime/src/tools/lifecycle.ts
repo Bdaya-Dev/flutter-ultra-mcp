@@ -11,7 +11,7 @@ import {
 import { discover } from '../discovery.js';
 import type { LaunchService } from '../launchApp.js';
 import type { SessionRegistry } from '../sessions.js';
-import { hotReload, hotRestart, mainIsolateId } from './reload.js';
+import { assertDaemonRestartSucceeded, hotReload, hotRestart, mainIsolateId } from './reload.js';
 
 export function registerLifecycleTools(opts: {
   server: FlutterUltraServer;
@@ -333,6 +333,7 @@ export function registerLifecycleTools(opts: {
     },
     async (args) => {
       const result = await launch.restart(args.jobId, { fullRestart: args.fullRestart });
+      assertDaemonRestartSucceeded(result);
       return { ok: true, result };
     },
   );

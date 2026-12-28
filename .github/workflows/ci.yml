@@ -226,8 +226,7 @@ jobs:
         # scripts/audit-gate.mjs, which re-implements --audit-level=high
         # and subtracts ONLY the advisories listed in audit-exceptions.json
         # — and only while each entry's reviewBy date hasn't passed. See
-        # audit-exceptions.json for the current exception (braces,
-        # GHSA-vfj7-8cjw-p6xm — verified no patched release exists) and
+        # audit-exceptions.json for the current exceptions and
         # scripts/audit-gate.test.mjs (run first here) for the matching
         # rules' spec, including a test that an unrelated advisory the
         # exceptions file doesn't mention still fails the gate.

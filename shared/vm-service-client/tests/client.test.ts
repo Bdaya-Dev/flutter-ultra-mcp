@@ -4,7 +4,7 @@
 // for the methods under test, runs the client against it, and asserts the
 // parsed result shape.
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ConnectionDisposedError,
   RpcError,
@@ -443,6 +443,41 @@ describe('VmServiceClient', () => {
       await reconnected;
       expect(reconnectAttempts[0]).toBe(10);
       expect(client.transport.isOpen).toBe(true);
+    });
+
+    it('forgets the old service methods and asks for the new ones', async () => {
+      let method = 's0.reloadSources';
+      server.on('streamListen', (params) => {
+        const { streamId } = params as { streamId: string };
+        if (streamId === 'Service') {
+          server.broadcast('streamNotify', {
+            streamId,
+            event: {
+              type: 'Event',
+              kind: 'ServiceRegistered',
+              timestamp: 1,
+              service: 'reloadSources',
+              method,
+              alias: 'Flutter Tools',
+            },
+          });
+        }
+        return { result: { type: 'Success' } };
+      });
+
+      client = new VmServiceClient(uri, { reconnectDelaysMs: [10] });
+      await client.connect();
+      await client.streamListen('Service');
+      const registered = () => client.getRegisteredService('reloadSources', 'Flutter Tools');
+      expect(registered()).toBe('s0.reloadSources');
+
+      const closed = new Promise<void>((resolve) => client.once('disconnect', () => resolve()));
+      method = 's1.reloadSources';
+      server.closeAllClients();
+      await closed;
+      expect(registered()).toBeUndefined();
+
+      await vi.waitFor(() => expect(registered()).toBe('s1.reloadSources'));
     });
   });
 });

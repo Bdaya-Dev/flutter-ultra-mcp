@@ -45,7 +45,7 @@ function record(method: string, reply: () => RpcReply | Promise<RpcReply>) {
 
 beforeEach(async () => {
   stateDir = mkdtempSync(join(tmpdir(), 'flutter-ultra-reload-'));
-  process.env['FLUTTER_ULTRA_STATE_DIR'] = stateDir;
+  vi.stubEnv('CLAUDE_PLUGIN_DATA', stateDir);
   calls = [];
   registered = [];
   vm = new MockVmServer();
@@ -69,7 +69,7 @@ afterEach(async () => {
   vi.useRealTimers();
   await client?.close();
   await vm.stop();
-  delete process.env['FLUTTER_ULTRA_STATE_DIR'];
+  vi.unstubAllEnvs();
   rmSync(stateDir, { recursive: true, force: true });
 });
 

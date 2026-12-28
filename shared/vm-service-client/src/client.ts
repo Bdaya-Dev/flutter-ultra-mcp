@@ -83,6 +83,7 @@ export class VmServiceClient extends EventEmitter<VmServiceClientEvents> {
   private clientName: string | undefined;
   // service name -> (callable method -> alias), filled from the Service stream.
   private readonly services = new Map<string, Map<string, string>>();
+  private listensToServices = false;
 
   constructor(target: ConnectTarget, options: VmServiceClientOptions = {}) {
     super();
@@ -115,7 +116,15 @@ export class VmServiceClient extends EventEmitter<VmServiceClientEvents> {
     });
 
     this.transport.on('close', () => {
+      this.services.clear();
       this.emit('disconnect');
+    });
+
+    this.transport.on('reconnected', () => {
+      if (!this.listensToServices) return;
+      // Subscriptions end with the connection. If this fails, the connection
+      // dropped again and the next reconnect retries.
+      this.transport.request('streamListen', { streamId: 'Service' }).catch(() => undefined);
     });
   }
 
@@ -217,11 +226,13 @@ export class VmServiceClient extends EventEmitter<VmServiceClientEvents> {
 
   async streamListen(streamId: string): Promise<Success> {
     const raw = await this.transport.request('streamListen', { streamId });
+    if (streamId === 'Service') this.listensToServices = true;
     return SuccessSchema.parse(raw);
   }
 
   async streamCancel(streamId: string): Promise<Success> {
     const raw = await this.transport.request('streamCancel', { streamId });
+    if (streamId === 'Service') this.listensToServices = false;
     return SuccessSchema.parse(raw);
   }
 
